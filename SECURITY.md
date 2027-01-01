@@ -1,0 +1,14 @@
+# Security policy
+
+Report suspected vulnerabilities privately through [GitHub private vulnerability reporting](https://github.com/AdriSchmi/meshcore-matrix-bridge/security/advisories/new). If that form is unavailable, ask for a private contact in a public issue **without publishing details**. Include the release, platform and a minimal reproduction with invented data. Never include a real radio dump, address book, config, access token, room ID, key, backup, message or screenshot. Only the latest release is maintained.
+
+## Trust model
+
+- This is a single-owner bridge, not a shared relay. Run it on a trusted host and network. Keep the Companion TCP listener off the Internet. Device fingerprint matching helps detect the wrong unit, but plain TCP does not authenticate the transport or protect against an active network attacker. Anyone with LAN access to the device may bypass the bridge entirely.
+- The bridge handles plaintext. Matrix E2EE protects the Matrix leg, not the radio channel. A public channel stays public. Room metadata, profile names, membership and other state events are visible to the homeserver. The bridge creates invite-only, non-federated rooms. Your homeserver and the owner's active devices are trusted. Key sharing allows unverified devices. The sender check is **not** a cross-signing or verified-device-only policy.
+- The gateway accepts current, decrypted owner text and checks the known, non-deleted, non-blocked Matrix sender device. Protect the owner account and revoke lost devices. A compromised device can transmit while sending is enabled. No radio nickname is authenticated. Do not equate a nickname, a direct contact and a Matrix identity.
+- The optional appservice is scoped to local virtual users and has no callback URL. The server registration file contains **both** service tokens. The bridge only needs its own credential. Use one installation per namespace. Never grant a wildcard or share the namespace with regular accounts.
+- The bridge encrypts route metadata and queued message bodies with AES-GCM. This is not whole-disk encryption. Treat all local database files, bot session material, Matrix key stores and backups as sensitive. The state key lives separately from the writable store. Use private files, encrypted disks and encrypted, access-controlled backups.
+- Keep the image read-only and restrict outbound traffic to the homeserver, Companion and necessary DNS. No public ports, device mounts, host networking, administrator privileges or Docker socket are required. No runtime secrets are needed during CI. Use the tag and digest of a reviewed build.
+
+If a credential leaks, stop the bridge, isolate the Companion if necessary, revoke the compromised session or registration, and coordinate replacement with the homeserver operator. Removing a secret from the current Git tree does not revoke it. Do not reuse stale device state after an incident.

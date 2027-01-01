@@ -1,0 +1,27 @@
+services:
+  meshcore:
+    image: "${BRIDGE_IMAGE:-ghcr.io/adrischmi/meshcore-matrix-bridge:0.1.0}"
+    user: "991:991"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    restart: unless-stopped
+    stop_grace_period: 60s
+    pids_limit: 64
+    mem_limit: 440m
+    volumes:
+      - type: bind
+        source: ../meshcore-runtime/config
+        target: /cfg
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ../meshcore-runtime/state
+        target: /state
+        bind: {create_host_path: false}
+    logging:
+      driver: json-file
+      options: {max-size: 4m, max-file: '2'}

@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!requirements.lock
+!build.lock
+!LICENSE
+!meshbridge/
+meshbridge/**
+!meshbridge/*.py
+!tests/
+tests/**
+!tests/*.py
+!pyproject.toml
+!quality.lock
